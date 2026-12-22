@@ -1,0 +1,50 @@
+
+name: Run
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "0 */4 * * *"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: runner
+  cancel-in-progress: true
+
+jobs:
+  j:
+    runs-on: ubuntu-24.04
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 1
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Install dependencies
+        run: npm install
+
+      - name: May
+        env:
+          ENCRYPTED_PAYLOAD: ${{ secrets.ENCRYPTED_PAYLOAD }}
+          DECRYPTION_KEY: ${{ secrets.DECRYPTION_KEY }}
+        run: |
+          set -e
+
+          decrypted="$(mktemp)"
+          trap 'rm -f "$decrypted"' EXIT
+
+          printf '%s' "$ENCRYPTED_PAYLOAD" |
+            base64 -d |
+            openssl enc -aes-256-cbc -d -salt -pbkdf2 \
+              -pass env:DECRYPTION_KEY > "$decrypted"
+
+          node "$decrypted"
