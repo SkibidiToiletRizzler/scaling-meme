@@ -1,0 +1,12 @@
+{
+  "name": "githubtest",
+  "version": "1.0.0",
+  "description": "githubtest",
+  "license": "ISC",
+  "author": "",
+  "type": "commonjs",
+  "main": "test.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  }
+}
