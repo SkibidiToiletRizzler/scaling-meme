@@ -1,4 +1,3 @@
-
 name: Run
 
 on:
@@ -15,7 +14,7 @@ concurrency:
 jobs:
   j:
     runs-on: ubuntu-24.04
-    timeout-minutes: 240
+    timeout-minutes: 300
 
     steps:
       - name: Checkout
@@ -33,6 +32,7 @@ jobs:
         run: npm install
 
       - name: May
+        timeout-minutes: 240
         env:
           ENCRYPTED_PAYLOAD: ${{ secrets.ENCRYPTED_PAYLOAD }}
           DECRYPTION_KEY: ${{ secrets.DECRYPTION_KEY }}
@@ -50,16 +50,7 @@ jobs:
           node "$decrypted"
 
       - name: Res
-        if: always()
+        if: ${{ !cancelled() }}
         env:
           GH_TOKEN: ${{ github.token }}
-          REPO: ${{ github.repository }}
-        run: |
-          sleep 14400
-
-          curl -fsSL -X POST \
-            -H "Authorization: Bearer $GH_TOKEN" \
-            -H "Accept: application/vnd.github+json" \
-            -H "X-GitHub-Api-Version: 2022-11-28" \
-            "https://api.github.com/repos/$REPO/actions/workflows/run.yml/dispatches" \
-            -d '{"ref":"main"}'
+        run: gh workflow run run.yml --repo "$GITHUB_REPOSITORY" --ref main
